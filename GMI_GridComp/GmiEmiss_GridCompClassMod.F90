@@ -1651,10 +1651,14 @@ CONTAINS
 !
 !... is it a new filename this time step?
 !... read point emission data
+
+!+PRC Following line is to check if GOCART-style volcanic emissions are used
+!     and so apply appropriate scaling below      
+      tmpstr = TRIM(self%Emission%num_point_type(k))
+!-PRC
       if ( fileExists .and. trim(ptfile_save(k)) .ne. trim(fname) ) then
         ptfile_save(k) = fname
 !... get no. of emission records and allocate
-        tmpstr = TRIM(self%Emission%num_point_type(k))
         cf = ESMF_ConfigCreate()
         call ESMF_ConfigLoadFile(cf, fileName=trim(fname), rc=STATUS )
         call ESMF_ConfigGetDim(cf, nPts, nCols, LABEL=TRIM(tmpstr)//'::', rc=STATUS)
