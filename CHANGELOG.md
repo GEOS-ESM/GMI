@@ -8,12 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Fixed
 ### Added
-
-- Added agent-oriented architecture documentation (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/decisions.md`, `GMI_GridComp/ARCHITECTURE.md`)
-
 ### Changed
 ### Removed
 ### Deprecated
+
+
+## [1.7.0] - 2026-12-07
+
+### Fixed
+
+- Fixed explosive volcanic pointwise SO2 emissions (now at proper heights and mw scaling)
+
+### Added
+
+- Added agent-oriented architecture documentation (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/decisions.md`, `GMI_GridComp/ARCHITECTURE.md`)
 
 
 ## [1.6.2] - 2026-08-31
