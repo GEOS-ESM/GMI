@@ -1511,7 +1511,8 @@ CONTAINS
 !... local point source vrbls
   integer           :: nCols, itmp, sslen, selen
   type(ESMF_Config) :: cf
-  CHARACTER(LEN=ESMF_MAXSTR) :: tmpstr
+  CHARACTER(LEN=ESMF_MAXSTR) :: filename_template
+  CHARACTER(LEN=ESMF_MAXSTR) :: point_emiss_type
   real :: scale
 !.sds.end point emissions
 
@@ -1645,19 +1646,24 @@ CONTAINS
 !... zero out initial pass
       self%Emission%emissionArray(ic)%pArray3D(:,:,:) = 0.0d0
 !
-      tmpstr = TRIM(self%Emission%emissionPointFilenames(k))
-      call StrTemplate(fname, TRIM(tmpstr), xid='unknown', nymd=nymd, nhms=120000 )
+      filename_template = TRIM(self%Emission%emissionPointFilenames(k))
+      call StrTemplate(fname, TRIM(filename_template), xid='unknown', nymd=nymd, nhms=120000 )
       inquire(file=fname, exist=fileExists)
 !
 !... is it a new filename this time step?
 !... read point emission data
+
+!+PRC Following line is to check if GOCART-style volcanic emissions are used
+!     and so apply appropriate scaling below      
+      point_emiss_type = TRIM(self%Emission%num_point_type(k))
+!-PRC
+
       if ( fileExists .and. trim(ptfile_save(k)) .ne. trim(fname) ) then
         ptfile_save(k) = fname
 !... get no. of emission records and allocate
-        tmpstr = TRIM(self%Emission%num_point_type(k))
         cf = ESMF_ConfigCreate()
         call ESMF_ConfigLoadFile(cf, fileName=trim(fname), rc=STATUS )
-        call ESMF_ConfigGetDim(cf, nPts, nCols, LABEL=TRIM(tmpstr)//'::', rc=STATUS)
+        call ESMF_ConfigGetDim(cf, nPts, nCols, LABEL=TRIM(point_emiss_type)//'::', rc=STATUS)
         self%GmiPointEmiss(k)%nPts = nPts
 
         if(allocated(self%GmiPointEmiss(k)%iPoint)) then
@@ -1687,10 +1693,10 @@ CONTAINS
         call ReadPointEmissions (nymd, fname, nPts, self%GmiPointEmiss(k)%vLat &
           , self%GmiPointEmiss(k)%vLon, self%GmiPointEmiss(k)%vBase, self%GmiPointEmiss(k)%vTop &
           , self%GmiPointEmiss(k)%vEmis, self%GmiPointEmiss(k)%vStart, self%GmiPointEmiss(k)%vEnd &
-          , label=tmpstr, __RC__)
+          , label=point_emiss_type, __RC__)
 !... specified variable not in .rc point emission file
         if(nPts .le. 0) then
-          if(mapl_am_i_root()) print *, 'Point Emission Variable ', trim(tmpstr) &
+          if(mapl_am_i_root()) print *, 'Point Emission Variable ', trim(point_emiss_type) &
             ,' not found in ', trim(fname)
           nPts = -1
 !... data read in .rc point emission file
@@ -1743,7 +1749,7 @@ CONTAINS
 !... scale needed for emissions, volcano files are in kg(S) emitted into SO2 so scale .ne. 1.0
             scale = 1.0
 !... volcanic point emissions are only in the top 1/3 of emission column, move ebot
-            if (TRIM(tmpstr) .eq. 'volcano') then
+            if (TRIM(point_emiss_type) .eq. 'volcano') then
               if (etop .ne. ebot) then
                 ebot = etop - (etop-ebot)/3.
               endif
